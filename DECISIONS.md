@@ -16,24 +16,24 @@ sequenceDiagram
     C->>G: POST /v1/chat/completions (Bearer gw_...)
     G->>DB: SELECT api_keys WHERE key_hash = SHA256(key)
     G->>G: Validate body, cap max_tokens, compute estimate
-    G->>DB: UPDATE api_keys SET spent_micro += estimate WHERE active AND spent + estimate <= budget
+    G->>DB: Atomic UPDATE api_keys (reserve estimate if active and within budget)
     alt 0 rows updated
         G-->>C: 402 insufficient_budget
     else 1 row reserved (committed before HTTP call)
         G->>P: POST /chat/completions (3s connect, 30s read)
         alt Primary 200 OK
-            G->>DB: Tx(UPDATE spent_micro = spent - estimate + actual; INSERT usage_log)
+            G->>DB: Tx(settle actual cost + INSERT usage_log)
             G-->>C: 200 OK
         else Primary 400 client error
-            G->>DB: Tx(refund estimate; INSERT usage_log status=400)
+            G->>DB: Tx(refund estimate + INSERT usage_log status=400)
             G-->>C: 400 upstream_bad_request
         else Primary 429/5xx/timeout/401/403/404
             G->>F: POST /chat/completions
             alt Fallback 200 OK
-                G->>DB: Tx(settle actual with OpenRouter rate; INSERT usage_log)
+                G->>DB: Tx(settle OpenRouter cost + INSERT usage_log)
                 G-->>C: 200 OK
             else Fallback fails
-                G->>DB: Tx(refund estimate; INSERT usage_log cost=0)
+                G->>DB: Tx(refund estimate + INSERT usage_log cost=0)
                 G-->>C: 502 upstream_error
             end
         end
