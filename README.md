@@ -17,29 +17,6 @@ A lightweight Spring Boot 3 (Java 21) LLM gateway that sits between callers and 
 - JUnit 5 (unit tests + Neon `TEST_DB_URL` concurrency/fallback integration tests)
 - Multi-stage `Dockerfile` for Railway
 
-## Environment Variables
-
-Copy `.env.example` to `.env` for local development (never commit `.env`):
-
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `PORT` | No | `8080` | HTTP port |
-| `DB_URL` | Yes | — | JDBC PostgreSQL URL (`jdbc:postgresql://HOST/DB?sslmode=require`) |
-| `DB_USER` | Yes | — | PostgreSQL username |
-| `DB_PASSWORD` | Yes | — | PostgreSQL password |
-| `ADMIN_TOKEN` | Yes | — | Secret token for `X-Admin-Token` admin endpoints |
-| `GEMINI_API_KEY` | Yes | — | Gemini API key |
-| `GEMINI_MODEL` | Yes | — | Primary model ID (e.g. `gemini-3.5-flash-lite`) |
-| `OPENROUTER_API_KEY` | Yes | — | OpenRouter API key |
-| `OPENROUTER_MODEL` | Yes | — | Fallback `:free` model ID |
-| `MAX_TOKENS_CAP` | No | `1024` | Server-side upper cap on `max_tokens` |
-| `DEFAULT_MAX_TOKENS` | No | `256` | Default `max_tokens` when omitted |
-| `GEMINI_INPUT_MICRO_PER_MILLION` | No | `10000000` | Notional input price (micro-INR per 1M tokens) |
-| `GEMINI_OUTPUT_MICRO_PER_MILLION` | No | `40000000` | Notional output price (micro-INR per 1M tokens) |
-| `OPENROUTER_INPUT_MICRO_PER_MILLION` | No | `15000000` | Notional fallback input price |
-| `OPENROUTER_OUTPUT_MICRO_PER_MILLION` | No | `60000000` | Notional fallback output price |
-| `TEST_DB_URL` | Test only | — | Separate Neon PostgreSQL JDBC URL for `PostgresIntegrationTest` |
-
 ## Local Setup & Run
 
 1. Ensure **Java 21** and **Maven 3.9+** are available.
