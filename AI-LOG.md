@@ -21,6 +21,10 @@ I mainly leaned on AI to speed up repetitive Spring boilerplate, help diagnose a
    - *What happened*: Running `@SpringBootTest` with Mockito's dynamic agent hung in the local sandbox, and in the 20-parallel-requests concurrency test, having `actual < estimate` meant early threads could settle and refund enough budget for a 4th thread to slip in.
    - *How it was fixed*: Kept fast unit tests free of Mockito using clean in-memory repository doubles, and isolated real database tests into `PostgresIntegrationTest` against my separate Neon test database (`TEST_DB_URL`), making sure each concurrent test request charged the full slot budget with overlap so the row-lock test strictly proved 3 successes and 17 `402`s.
 
+## Where I Overrode AI's Suggestion (and Why)
+- **Root endpoint `/` (`200 OK` vs `404`)**: When opening the deployed Railway base URL `/` initially showed `internal_error` (no `/` handler), the AI suggested mapping `NoResourceFoundException` to a `404 not_found` error. I overrode this and mapped `GET /` alongside `GET /health` in `HealthController` instead—keeping `/health` unchanged while ensuring anyone clicking the deployed link in a browser immediately sees `200 {"status":"ok"}`.
+- **Keeping `README.md` concise**: Removed the AI-generated environment variable table from `README.md` since `.env.example` already documents all variables cleanly without cluttering the README.
+
 ## How I Kept Control Over Quality & Security
 - **Secrets**: Kept `.env` excluded in `.gitignore`, checked `git status` and scanned tracked files for secret patterns before committing, and verified no keys, tokens, or prompts are logged.
 - **Correctness**: Reviewed transaction boundaries so no DB lock or connection stays open during external LLM calls, and verified `reserve`, `settle`, fallback, and `usage_log` consistency both in unit tests and live against Neon PostgreSQL.
