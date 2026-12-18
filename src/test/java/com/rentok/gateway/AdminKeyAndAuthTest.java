@@ -110,6 +110,9 @@ class AdminKeyAndAuthTest {
 
     @Test
     void healthEndpointRequiresNoAuth() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.status").value("ok"));
         mockMvc.perform(get("/health"))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.status").value("ok"));
